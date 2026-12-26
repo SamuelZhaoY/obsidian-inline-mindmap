@@ -115,7 +115,19 @@
 	font-weight: var(--font-medium);
 }
 
-.inline-mindmap .imm-topic > p {
+/* A note (`topic // note`): a smaller, muted line under the label. */
+.inline-mindmap .imm-note {
+	color: var(--text-muted);
+	font-size: 0.85em;
+	font-weight: var(--font-normal);
+}
+
+.inline-mindmap .imm-depth-0 > .imm-topic > .imm-note {
+	color: inherit; /* the root block's own text colour, dimmed */
+	opacity: 0.75;
+}
+
+.inline-mindmap .imm-topic p {
 	margin: 0;
 }
 

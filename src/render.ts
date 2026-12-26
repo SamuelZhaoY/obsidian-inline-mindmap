@@ -1,7 +1,7 @@
 import type { MindNode } from "./outline";
 
 export interface MindmapRenderOptions {
-	/** Fills a topic element with the rendered text of a node. */
+	/** Fills an element with the rendered inline Markdown of a topic or of its note. */
 	renderText: (text: string, el: HTMLElement) => void;
 	/** Shown when the block has no topics. */
 	emptyText: string;
@@ -56,10 +56,13 @@ export class MindmapRenderer {
 		const depthClass = `imm-depth-${Math.min(depth, MAX_DEPTH_CLASS)}`;
 		const nodeEl = parentEl.createDiv({ cls: ["imm-node", depthClass] });
 
+		// The note sits inside the topic box, under the label, so connectors
+		// and click-to-edit treat the two as one topic.
 		const topicEl = nodeEl.createDiv({ cls: "imm-topic" });
 		topicEl.dataset.line = String(node.line);
-		if (node.text === "") topicEl.addClass("is-empty");
-		else this.options.renderText(node.text, topicEl);
+		const labelEl = topicEl.createDiv({ cls: "imm-label" });
+		if (node.text !== "") this.options.renderText(node.text, labelEl);
+		if (node.note !== "") this.options.renderText(node.note, topicEl.createDiv({ cls: "imm-note" }));
 
 		if (parentTopic) {
 			// createSvg adds classes through classList, which rejects a space-separated string.

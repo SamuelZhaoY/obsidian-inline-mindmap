@@ -5,6 +5,8 @@
 /** One topic of the mind map. */
 export interface MindNode {
 	text: string;
+	/** Text after ` //` on the line; "" when the topic has no note. */
+	note: string;
 	/** Zero-based line index inside the code block source. */
 	line: number;
 	children: MindNode[];
@@ -38,7 +40,8 @@ export function parseOutline(source: string): MindNode[] {
 		if (trimmed === "") return;
 
 		const indent = indentWidth(raw);
-		const node: MindNode = { text: trimmed.replace(BULLET_PREFIX, "").trim(), line, children: [] };
+		const { text, note } = splitNote(trimmed.replace(BULLET_PREFIX, "").trim());
+		const node: MindNode = { text, note, line, children: [] };
 
 		while (open.length > 0 && open[open.length - 1].indent >= indent) open.pop();
 		const parent = open[open.length - 1];
@@ -47,6 +50,49 @@ export function parseOutline(source: string): MindNode[] {
 	});
 
 	return roots;
+}
+
+const NOTE_MARKERS = ["//", "\uFF0F\uFF0F"]; // the second is the full-width form a CJK input method types
+
+/**
+ * Splits `topic // note`. The marker counts only at the start of the text or
+ * after whitespace, and outside inline code, so `https://…` and `` `a // b` ``
+ * stay part of the topic.
+ */
+export function splitNote(text: string): { text: string; note: string } {
+	let i = 0;
+	while (i < text.length) {
+		if (text[i] === "`") {
+			// Skip a code span: it ends at the next run of as many backticks.
+			let run = 1;
+			while (text[i + run] === "`") run++;
+			const close = closingBackticks(text, i + run, run);
+			i = close === -1 ? i + run : close + run;
+			continue;
+		}
+		if (i === 0 || /\s/.test(text[i - 1])) {
+			const marker = NOTE_MARKERS.find((m) => text.startsWith(m, i));
+			if (marker) return { text: text.slice(0, i).trimEnd(), note: text.slice(i + marker.length).trim() };
+		}
+		i++;
+	}
+	return { text, note: "" };
+}
+
+/** Index of the first run of exactly `length` backticks at or after `from`, or -1. */
+function closingBackticks(text: string, from: number, length: number): number {
+	let i = from;
+	while (i < text.length) {
+		if (text[i] !== "`") {
+			i++;
+			continue;
+		}
+		let run = 1;
+		while (text[i + run] === "`") run++;
+		if (run === length) return i;
+		i += run;
+	}
+	return -1;
 }
 
 const FENCE_LINE = /^\s*(?:>\s*)*(`{3,}|~{3,})\s*([^\s`]*)/;

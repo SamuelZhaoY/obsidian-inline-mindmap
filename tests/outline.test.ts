@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { continueBullet, enclosingFenceLanguage, indentWidth, parseOutline, type MindNode } from "../src/outline.ts";
+import { continueBullet, enclosingFenceLanguage, indentWidth, parseOutline, splitNote, type MindNode } from "../src/outline.ts";
 
 /** Compact shape for assertions: "text" or ["text", [children...]]. */
 type Shape = string | [string, Shape[]];
@@ -41,6 +41,32 @@ test("keeps several top-level items as separate roots", () => {
 test("strips only one bullet and keeps other markers as text", () => {
 	const roots = parseOutline("- - dash\n- 1. numbered\n- [ ] task\n-");
 	assert.deepEqual(shape(roots), ["- dash", "1. numbered", "[ ] task", ""]);
+});
+
+test("splits a note off a topic at ` //`", () => {
+	const [root] = parseOutline("- Root // why it matters\n  - A\n  - B //short");
+	assert.deepEqual([root.text, root.note], ["Root", "why it matters"]);
+	assert.deepEqual(root.children.map((n) => [n.text, n.note]), [["A", ""], ["B", "short"]]);
+});
+
+test("splitNote needs whitespace before the marker", () => {
+	assert.deepEqual(splitNote("see https://example.com/a"), { text: "see https://example.com/a", note: "" });
+	assert.deepEqual(splitNote("a//b"), { text: "a//b", note: "" });
+	assert.deepEqual(splitNote("a \\// b"), { text: "a \\// b", note: "" });
+});
+
+test("splitNote ignores markers inside inline code", () => {
+	assert.deepEqual(splitNote("`a // b` c"), { text: "`a // b` c", note: "" });
+	assert.deepEqual(splitNote("``a ` // b`` c // real"), { text: "``a ` // b`` c", note: "real" });
+	assert.deepEqual(splitNote("`x` // note"), { text: "`x`", note: "note" });
+	assert.deepEqual(splitNote("unclosed ` tick // note"), { text: "unclosed ` tick", note: "note" });
+});
+
+test("splitNote splits at the first marker and accepts the full-width form", () => {
+	assert.deepEqual(splitNote("a // b // c"), { text: "a", note: "b // c" });
+	assert.deepEqual(splitNote("读写锁 ／／ 读多写少时用"), { text: "读写锁", note: "读多写少时用" });
+	assert.deepEqual(splitNote("// only a note"), { text: "", note: "only a note" });
+	assert.deepEqual(splitNote("a //"), { text: "a", note: "" });
 });
 
 test("returns no roots for empty input", () => {

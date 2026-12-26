@@ -6,19 +6,28 @@ An [Obsidian](https://obsidian.md) plugin that draws a mind map inside a note, f
 - Click the map to edit its list. Move the cursor away and the map is back.
 - Colours, fonts and corner radii come from the active theme.
 
+![A mind map drawn from an indented list](docs/demo.jpg)
+
 ## Usage
 
-Write an indented list in a `mindmap` code block:
+Write an indented list in a `mindmap` code block. This is the source of the map above:
 
 ````markdown
 ```mindmap
-- Concurrency
-  - Threads
-    - Kernel threads
-    - Coroutines
-  - Primitives
-    - **Mutex** `lock()`
-    - See [[Read-write lock]]
+- Product launch // ship by the end of March
+  - Research // what we need to learn first
+    - User interviews // 8 done, 4 to go
+    - Competitor review
+  - Build
+    - **MVP** scope
+      - Sign-in
+      - Editor
+        - Autosave
+          - Conflict handling
+    - Beta test `v0.9`
+  - Launch
+    - Landing page
+    - Announcement
 ```
 ````
 
@@ -26,8 +35,26 @@ Write an indented list in a `mindmap` code block:
 - The bullet (`-`, `*` or `+`) is optional.
 - A block can hold several top-level topics. Each one becomes its own map.
 - Topics can use inline Markdown: bold, italics, code, links, tags.
+- Text after ` //` is a note, shown under the topic. See [Notes](#notes).
 
 The command **Insert mindmap** adds a starter block at the cursor.
+
+### Notes
+
+Write ` //` after a topic to give it a note. The note shows under the topic, smaller and muted:
+
+````markdown
+```mindmap
+- Primitives
+  - Read-write lock // when reads far outnumber writes
+```
+````
+
+- The `//` needs a space before it, so the `//` of a URL stays part of the topic.
+- A `//` inside inline code is left alone.
+- To keep a ` //` in the topic itself, write `\//`.
+- The full-width `／／` that a Chinese or Japanese input method types works too.
+- Notes can use inline Markdown, like topics.
 
 ### Editing
 
@@ -79,7 +106,8 @@ Requires Node.js 22.18 or newer (the tests run TypeScript files directly).
 
 ```bash
 npm install
-npm test          # unit tests for the list parser and the Enter key logic
+npm test          # unit tests for the list parser, notes and the Enter key logic
+npm run lint      # ESLint with the rules of the Obsidian community directory
 npm run dev       # rebuild main.js on every change
 npm run build     # type-check and build main.js for release
 ```
@@ -94,7 +122,7 @@ Turn the plugin off and on in Obsidian to load the new build.
 
 | Path | Contents |
 | --- | --- |
-| `src/outline.ts` | Parses the list into a tree; Enter key logic. No Obsidian imports |
+| `src/outline.ts` | Parses the list into a tree, splits off notes; Enter key logic. No Obsidian imports |
 | `src/render.ts` | Builds the map's DOM and draws the connectors |
 | `src/keymap.ts` | Enter, Tab and Shift-Tab inside `mindmap` blocks |
 | `src/main.ts` | Plugin entry: code block processor, click to edit, command |

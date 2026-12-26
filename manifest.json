@@ -2,7 +2,7 @@
   "id": "inline-mindmap",
   "name": "Inline Mindmap",
   "version": "0.1.0",
-  "minAppVersion": "1.8.0",
+  "minAppVersion": "1.8.7",
   "description": "Render an indented list inside a mindmap code block as a mind map. Click the map to edit the list, move the cursor away to see the map again.",
   "author": "SamuelZhaoY",
   "authorUrl": "https://github.com/SamuelZhaoY",

@@ -1,0 +1,13 @@
+node_modules/
+
+# Build output (attached to GitHub releases, not committed)
+main.js
+*.map
+
+# Local vault path used by `npm run deploy`
+.vault-path
+
+# Plugin data written by Obsidian
+data.json
+
+.DS_Store

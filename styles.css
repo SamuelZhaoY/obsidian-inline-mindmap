@@ -1,0 +1,135 @@
+/* Inline Mindmap
+ *
+ * Layout is plain flexbox: a node is a row of [topic][children], children are a
+ * column. The curved connectors are SVG paths drawn over the canvas by the
+ * plugin. Colours, radii and fonts come from the theme's CSS variables.
+ */
+
+.inline-mindmap {
+	/* One colour per level, taken from the theme's heading colours: level N of
+	 * the map uses heading N+1. Where the theme leaves a heading colour unset
+	 * (the default theme does), the level falls back to the text colour or to a
+	 * colour of the theme's palette. Override these in a CSS snippet to restyle maps. */
+	--imm-level-0: var(--h1-color, var(--text-normal));
+	--imm-level-1: var(--h2-color, var(--text-normal));
+	--imm-level-2: var(--h3-color, var(--color-blue));
+	--imm-level-3: var(--h4-color, var(--color-cyan));
+	--imm-level-4: var(--h5-color, var(--color-green));
+	--imm-level-5: var(--h6-color, var(--text-muted)); /* and deeper */
+	--imm-line-width: 1.5px;
+	overflow-x: auto;
+}
+
+.inline-mindmap .imm-canvas {
+	position: relative; /* offset parent of every topic; do not position anything in between */
+	display: inline-flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 20px;
+	padding: 12px 8px;
+	direction: ltr;
+	font-size: var(--font-small);
+	line-height: 1.4;
+}
+
+/* The level colour applies to a topic and to the connector leading to it. */
+.inline-mindmap .imm-depth-0 { --imm-color: var(--imm-level-0); }
+.inline-mindmap .imm-depth-1 { --imm-color: var(--imm-level-1); }
+.inline-mindmap .imm-depth-2 { --imm-color: var(--imm-level-2); }
+.inline-mindmap .imm-depth-3 { --imm-color: var(--imm-level-3); }
+.inline-mindmap .imm-depth-4 { --imm-color: var(--imm-level-4); }
+.inline-mindmap .imm-depth-5 { --imm-color: var(--imm-level-5); }
+
+/* Connectors, toned down so the lines sit behind the text. */
+.inline-mindmap .imm-edges {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.inline-mindmap .imm-edge {
+	fill: none;
+	stroke: color-mix(in srgb, var(--imm-color) 55%, var(--background-primary));
+	stroke-width: var(--imm-line-width);
+	stroke-linecap: round;
+}
+
+/* Tree layout. */
+.inline-mindmap .imm-node {
+	display: flex;
+	align-items: center;
+}
+
+.inline-mindmap .imm-children {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 5px;
+	margin-left: 40px; /* room for the connectors */
+}
+
+.inline-mindmap .imm-depth-0 > .imm-children {
+	gap: 12px; /* set the main branches apart */
+}
+
+/* Topics: plain text in the level colour by default (level 2 and deeper). */
+.inline-mindmap .imm-topic {
+	flex: none;
+	min-width: 1.5em;
+	min-height: 1.4em;
+	max-width: 18em;
+	padding: 1px 6px;
+	/* A touch of the text colour keeps pale heading colours readable. */
+	color: color-mix(in srgb, var(--imm-color) 80%, var(--text-normal));
+	overflow-wrap: anywhere;
+}
+
+/* Root topic: a solid block. */
+.inline-mindmap .imm-depth-0 > .imm-topic {
+	padding: 5px 14px;
+	border-radius: var(--radius-m);
+	background-color: var(--imm-color);
+	color: var(--background-primary);
+	font-weight: var(--font-semibold);
+}
+
+.inline-mindmap .imm-depth-0 > .imm-topic a,
+.inline-mindmap .imm-depth-0 > .imm-topic strong,
+.inline-mindmap .imm-depth-0 > .imm-topic em {
+	color: inherit;
+}
+
+.inline-mindmap .imm-depth-0 > .imm-topic a {
+	text-decoration: underline;
+}
+
+/* Main branches: a faint tint with a hairline border. */
+.inline-mindmap .imm-depth-1 > .imm-topic {
+	padding: 2px 10px;
+	border: 1px solid color-mix(in srgb, var(--imm-color) 22%, transparent);
+	border-radius: var(--radius-m);
+	background-color: color-mix(in srgb, var(--imm-color) 6%, transparent);
+	font-weight: var(--font-medium);
+}
+
+.inline-mindmap .imm-topic > p {
+	margin: 0;
+}
+
+.inline-mindmap .imm-topic img {
+	max-width: 100%;
+	vertical-align: middle;
+}
+
+.inline-mindmap .imm-empty {
+	color: var(--text-faint);
+	font-style: italic;
+}
+
+/* In the editor on desktop, clicking the map opens its list for editing. */
+body:not(.is-mobile) .markdown-source-view.mod-cm6 .inline-mindmap {
+	cursor: text;
+}

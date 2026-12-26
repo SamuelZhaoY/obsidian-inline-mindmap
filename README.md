@@ -1,4 +1,12 @@
-# Inline Mindmap
+<h1 align="center">
+  <img src="docs/banner.webp" width="880" alt="Inline Mindmap. Write a list, get a mind map. It lives in your note as plain text.">
+</h1>
+
+<p align="center">
+  <a href="https://github.com/SamuelZhaoY/obsidian-inline-mindmap/releases/latest"><img src="https://img.shields.io/github/v/release/SamuelZhaoY/obsidian-inline-mindmap?label=release&labelColor=25254b&color=f4606c" alt="Latest release"></a>
+  <a href="https://community.obsidian.md/plugins/inline-mindmap"><img src="https://img.shields.io/badge/Obsidian-1.8.7%2B-a9c3f2?labelColor=25254b" alt="Needs Obsidian 1.8.7 or newer"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/SamuelZhaoY/obsidian-inline-mindmap?labelColor=25254b&color=a9c3f2" alt="MIT license"></a>
+</p>
 
 An [Obsidian](https://obsidian.md) plugin that draws a mind map inside a note, from an indented list in a `mindmap` code block.
 
@@ -92,9 +100,11 @@ To choose your own colours, set these variables in a [CSS snippet](https://help.
 
 ## Installation
 
-The plugin is not in the community plugin list yet. To install it by hand:
+Open the plugin's page in the [community directory](https://community.obsidian.md/plugins/inline-mindmap) and press **Add to Obsidian**.
 
-1. Build it (see below), or download `main.js`, `manifest.json` and `styles.css` from a release.
+To install it by hand instead:
+
+1. Build it (see below), or download `main.js`, `manifest.json` and `styles.css` from a [release](https://github.com/SamuelZhaoY/obsidian-inline-mindmap/releases).
 2. Copy the three files to `<vault>/.obsidian/plugins/inline-mindmap/`.
 3. Turn on **Inline Mindmap** in *Settings → Community plugins*.
 
@@ -127,7 +137,14 @@ Turn the plugin off and on in Obsidian to load the new build.
 | `src/keymap.ts` | Enter, Tab and Shift-Tab inside `mindmap` blocks |
 | `src/main.ts` | Plugin entry: code block processor, click to edit, command |
 | `styles.css` | Layout and theme variables |
+| `docs/design/` | Sources of the README pictures; `render.sh` rebuilds them |
 
 ## License
 
 [MIT](LICENSE)
+
+<p align="center">
+  <img src="docs/mascot.webp" width="230" alt="The plugin's mascot: a shark girl with blue hair and a fishbone hairpin, in a navy hoodie with shark teeth along the hood, holding a lollipop">
+</p>
+
+<p align="center"><sub>The shark keeps the branches in line. The fishbone in her hair is the logo.</sub></p>
